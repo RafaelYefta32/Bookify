@@ -17,6 +17,18 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_login_page_uses_forwarded_https_scheme_behind_vercel_proxy(): void
+    {
+        $response = $this->get('/login', [
+            'X-Forwarded-Host' => 'bookify.test',
+            'X-Forwarded-Proto' => 'https',
+        ]);
+
+        $response->assertOk()
+            ->assertSee('action="https://bookify.test/login"', false)
+            ->assertSee('href="https://bookify.test/build/assets/', false);
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
