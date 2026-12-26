@@ -27,47 +27,65 @@ class CartDao
         $transactionLevelBefore = $connection->transactionLevel();
         $pdoInTransactionBefore = $connection->getPdo()->inTransaction();
 
+        $operation = function () use ($cart, $quantity): bool {
+            $basket = Keranjang::query()
+                ->where('ID_User', Auth::id())
+                ->lockForUpdate()
+                ->first();
+            $book = Buku::query()
+                ->where('ISBN', $cart['ISBN'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($basket === null || $book === null || $book->Stok < $quantity) {
+                return false;
+            }
+
+            $alreadyInCart = DB::table('tbkeranjang_buku')
+                ->where('ID_Keranjang', $basket->ID_Keranjang)
+                ->where('ISBN', $book->ISBN)
+                ->exists();
+            if ($alreadyInCart) {
+                return false;
+            }
+
+            DB::table('tbkeranjang_buku')->insert([
+                'ID_Keranjang' => $basket->ID_Keranjang,
+                'ISBN' => $book->ISBN,
+                'Status' => 'unchecked',
+                'Jumlah_buku' => $quantity,
+                'Total_harga' => $quantity * $book->Harga,
+            ]);
+
+            $book->decrement('Stok', $quantity);
+
+            return true;
+        };
+
         try {
-            return $connection->transaction(function () use ($cart, $quantity): bool {
-                $basket = Keranjang::query()
-                    ->where('ID_User', Auth::id())
-                    ->lockForUpdate()
-                    ->first();
-                $book = Buku::query()
-                    ->where('ISBN', $cart['ISBN'])
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($basket === null || $book === null || $book->Stok < $quantity) {
-                    return false;
-                }
-
-                $alreadyInCart = DB::table('tbkeranjang_buku')
-                    ->where('ID_Keranjang', $basket->ID_Keranjang)
-                    ->where('ISBN', $book->ISBN)
-                    ->exists();
-                if ($alreadyInCart) {
-                    return false;
-                }
-
-                DB::table('tbkeranjang_buku')->insert([
-                    'ID_Keranjang' => $basket->ID_Keranjang,
-                    'ISBN' => $book->ISBN,
-                    'Status' => 'unchecked',
-                    'Jumlah_buku' => $quantity,
-                    'Total_harga' => $quantity * $book->Harga,
-                ]);
-
-                $book->decrement('Stok', $quantity);
-
-                return true;
-            });
+            return $connection->transaction($operation);
         } catch (QueryException $exception) {
+            $sqlstate = $exception->errorInfo[0] ?? (string) $exception->getCode();
             Log::error('Cart add database transaction failed', [
-                'sqlstate' => $exception->errorInfo[0] ?? (string) $exception->getCode(),
+                'sqlstate' => $sqlstate,
                 'transaction_level_before' => $transactionLevelBefore,
                 'pdo_in_transaction_before' => $pdoInTransactionBefore,
             ]);
+
+            if (
+                $sqlstate === '25P02'
+                && $transactionLevelBefore === 0
+                && !$pdoInTransactionBefore
+                && $connection->transactionLevel() === 0
+            ) {
+                $connectionName = $connection->getName();
+                Log::warning('Retrying cart add after PostgreSQL aborted transaction', [
+                    'sqlstate' => $sqlstate,
+                ]);
+                DB::purge($connectionName);
+
+                return DB::connection($connectionName)->transaction($operation);
+            }
 
             throw $exception;
         }
