@@ -18,8 +18,8 @@
 
     <x-navbar></x-navbar>
 
-    <section
-        class="bg-center bg-no-repeat bg-[url('C:\laragon\www\Bookify\public\img\backhome4.jpg')] bg-gray-700 bg-blend-multiply">
+    <section class="bg-center bg-no-repeat bg-gray-700 bg-blend-multiply"
+        style="background-image: url('{{ asset('img/backhome4.jpg') }}')">
         <div class="px-4 mx-auto max-w-screen-xl text-center py-24 lg:py-56">
             <h1 class="mb-4 text-4xl font-extrabold tracking-tight leading-none text-white md:text-5xl lg:text-6xl">Welcome
                 to Bookify!</h1>
