@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Dao;
+
+use App\Models\Buku;
+use App\Models\Denda;
+use App\Models\Pinjaman;
+use App\Support\SequentialIdGenerator;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class LoanDao
+{
+    public function __construct(private SequentialIdGenerator $ids)
+    {
+    }
+
+    public function addLoan(array $loan): bool
+    {
+        return DB::transaction(function () use ($loan): bool {
+            $book = Buku::query()
+                ->where('ISBN', $loan['isbn'])
+                ->lockForUpdate()
+                ->first();
+            if ($book === null) {
+                return false;
+            }
+
+            Pinjaman::query()->create([
+                'ID_Pinjaman' => $this->ids->next('loan', 'L-'),
+                'ID_User' => $loan['id_user'],
+                'ISBN' => $loan['isbn'],
+                'Tanggal_pinjam' => $loan['borrow_date'],
+                'Tanggal_max_kembali' => $loan['max_date'],
+                'Tanggal_kembali' => $loan['return_date'],
+                'Status' => $loan['status'],
+            ]);
+
+            $book->update(['Status_loan' => 'Tidak tersedia']);
+
+            return true;
+        });
+    }
+
+    public function editLoan(string $id): bool
+    {
+        return DB::transaction(function () use ($id): bool {
+            $loan = Pinjaman::query()
+                ->where('ID_Pinjaman', $id)
+                ->lockForUpdate()
+                ->first();
+            if ($loan === null || $loan->Status === 'Done') {
+                return false;
+            }
+
+            $dueDate = Carbon::parse($loan->Tanggal_max_kembali)->startOfDay();
+            $today = now()->startOfDay();
+            $daysLate = max(0, (int) $dueDate->diffInDays($today, false));
+
+            if ($daysLate > 0) {
+                Denda::query()->create([
+                    'ID_Denda' => $this->ids->next('fine', 'F-'),
+                    'ID_Pinjaman' => $id,
+                    'Jumlah' => 10000 * $daysLate,
+                ]);
+            }
+
+            $loan->update([
+                'Status' => 'Done',
+                'Tanggal_kembali' => $today->toDateString(),
+            ]);
+
+            Buku::query()
+                ->where('ISBN', $loan->ISBN)
+                ->update(['Status_loan' => 'Tersedia']);
+
+            return true;
+        });
+    }
+}
