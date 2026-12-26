@@ -28,14 +28,12 @@ class MediaStorageTest extends TestCase
         Storage::disk('media_local')->assertMissing($key);
     }
 
-    public function test_neon_disk_builds_public_object_urls_with_path_style_addressing(): void
+    public function test_neon_public_object_urls_do_not_resolve_storage_credentials(): void
     {
         config([
             'filesystems.media_disk' => 'neon',
             'filesystems.disks.neon' => [
                 'driver' => 's3',
-                'key' => 'test-key',
-                'secret' => 'test-secret',
                 'region' => 'ap-southeast-1',
                 'bucket' => 'bookify-media',
                 'endpoint' => 'https://branch.storage.c-2.ap-southeast-1.aws.neon.tech',
@@ -43,7 +41,7 @@ class MediaStorageTest extends TestCase
                 'throw' => true,
             ],
         ]);
-        Storage::forgetDisk('neon');
+        Storage::shouldReceive('disk')->never();
 
         $this->assertSame(
             'https://branch.storage.c-2.ap-southeast-1.aws.neon.tech/bookify-media/profilePicture/defaultpp.jpg',

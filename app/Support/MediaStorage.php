@@ -65,6 +65,26 @@ class MediaStorage
             return asset($key);
         }
 
+        if ($disk === 'neon') {
+            $diskConfig = config('filesystems.disks.neon', []);
+            $baseUrl = $diskConfig['url'] ?? null;
+
+            if (!$baseUrl) {
+                $endpoint = rtrim($diskConfig['endpoint'] ?? '', '/');
+                $bucket = $diskConfig['bucket'] ?? '';
+
+                if ($endpoint === '' || $bucket === '') {
+                    throw new RuntimeException('Neon Object Storage endpoint and bucket must be configured.');
+                }
+
+                $baseUrl = $endpoint.'/'.rawurlencode($bucket);
+            }
+
+            $encodedKey = implode('/', array_map('rawurlencode', explode('/', $key)));
+
+            return rtrim($baseUrl, '/').'/'.$encodedKey;
+        }
+
         return Storage::disk($disk)
             ->url($key);
     }
