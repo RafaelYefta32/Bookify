@@ -20,7 +20,7 @@
         </div>
 
         <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-            @include('Components/alerts/alert')
+            @include('components/alerts/alert')
             <form class="space-y-6" action="{{ route('login') }}" method="POST">
                 @csrf
                 <div>

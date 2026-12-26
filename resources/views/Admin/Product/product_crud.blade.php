@@ -59,7 +59,7 @@
             </section>
 
             <div class="bg-white mb-4">
-                @include('Components/alerts/alert')
+                @include('components/alerts/alert')
                 <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8">
                     @if ($books->isEmpty())
                         <div class="text-center font-bold text-xl mb-4">
@@ -305,7 +305,7 @@
                             </button>
                         </div>
                         <!-- Modal body -->
-                        {{-- @include('Components/alerts/alert') --}}
+                        {{-- @include('components/alerts/alert') --}}
                         <form action="/book/addBook" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div class="grid gap-4 mb-4 sm:grid-cols-2">

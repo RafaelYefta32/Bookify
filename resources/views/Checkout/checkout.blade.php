@@ -26,7 +26,7 @@
                 <div class="min-w-0 flex-1 space-y-8">
                     <div class="space-y-4">
                         <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Delivery Details</h2>
-                        @include('Components/alerts/alert')
+                        @include('components/alerts/alert')
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <div class="mb-2 flex items-center gap-2">
@@ -230,5 +230,5 @@
         </form>
     </section>
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection

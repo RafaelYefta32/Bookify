@@ -5,5 +5,5 @@
 
     @include('About/about')
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection

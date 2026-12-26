@@ -4,7 +4,7 @@
 @section('content')
     <section class="bg-gray-50 dark:bg-gray-900 sm:p-5 p-8 md:ml-64 h-auto pt-20">
         <div class="mx-auto max-w-screen-lg px-4 2xl:px-0 mt-5">
-            @include('Components/alerts/alert')
+            @include('components/alerts/alert')
             <h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl md:mb-6">General overview</h2>
             <div class="py-4 md:py-8">
                 <div class="mb-4 grid gap-4 sm:grid-cols-2 sm:gap-8 lg:gap-16">

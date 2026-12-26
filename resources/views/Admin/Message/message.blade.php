@@ -44,7 +44,7 @@
                         <h1 class="text-xl font-bold">Incoming Messages</h1>
                     </div>
                     <div class="overflow-x-auto">
-                        @include('Components/alerts/alert')
+                        @include('components/alerts/alert')
                         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                             <thead class="text-base text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                 <tr>

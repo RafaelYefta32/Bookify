@@ -17,7 +17,7 @@
         </div>
 
         <div class="mt-5 sm:mx-auto sm:w-full sm:max-w-sm">
-            @include('Components/alerts/alert')
+            @include('components/alerts/alert')
             <form class="space-y-6" action="{{ route('register') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div>

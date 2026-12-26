@@ -33,7 +33,7 @@
                         </form>
                     </div>
                 </div>
-                @include('Components/alerts/alert')
+                @include('components/alerts/alert')
                 @if ($loans->isEmpty())
                     <div class="text-center font-bold text-xl mb-4">
                         No results found.

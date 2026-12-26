@@ -17,7 +17,7 @@
         </div>
         <form action="/contact/addMessage" method="POST" class="mx-auto mt-16 max-w-xl sm:mt-20">
             @csrf
-            @include('Components/alerts/alert')
+            @include('components/alerts/alert')
             <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="subjek" class="block text-sm/6 font-semibold text-gray-900">Subjek</label>
@@ -127,5 +127,5 @@
         </div>
     </section>
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection

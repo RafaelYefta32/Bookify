@@ -22,7 +22,7 @@
 
             <d class="mt-6 sm:mt-8 md:gap-6 lg:flex lg:items-start xl:gap-8">
                 <div class="mx-auto w-full flex-none lg:max-w-2xl xl:max-w-4xl">
-                    @include('Components/alerts/alert')
+                    @include('components/alerts/alert')
                     <div class="space-y-6">
                         <form method="POST" action="/cart/updateCart">
                             <input type="text" hidden name="id_keranjang" value="{{ $idc }}">
@@ -239,5 +239,5 @@
         </div>
     </section>
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection

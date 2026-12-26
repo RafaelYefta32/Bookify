@@ -76,5 +76,5 @@
         </form>
     </section>
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection

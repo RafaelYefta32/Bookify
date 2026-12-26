@@ -8,7 +8,7 @@
             <h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl md:mb-6">General overview</h2>
             
             <div class="py-4 md:py-8">
-                @include('Components/alerts/alert')
+                @include('components/alerts/alert')
                 <div class="mb-4 grid gap-4 sm:grid-cols-2 sm:gap-8 lg:gap-16">
                     <div class="space-y-4">
                         <div class="flex space-x-4">
@@ -195,5 +195,5 @@
 
     </section>
 
-    @include('Components/footer/footer')
+    @include('components/footer/footer')
 @endsection
