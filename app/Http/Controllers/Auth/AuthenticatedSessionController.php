@@ -28,11 +28,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if (Auth::user()->user_type == 'user'){
-            return redirect(route('home', absolute: false));
-        } else {
-            return redirect(route('dashboard', absolute: false));
-        }
+        $destination = Auth::user()->user_type === 'admin' ? 'dashboard' : 'home';
+
+        return redirect(route($destination, absolute: false));
         // return redirect()->intended(route('home', absolute: false));
     }
 

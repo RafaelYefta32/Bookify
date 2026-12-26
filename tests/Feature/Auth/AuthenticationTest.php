@@ -42,6 +42,30 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('home', absolute: false));
     }
 
+    public function test_non_admin_role_is_not_redirected_to_admin_dashboard(): void
+    {
+        $user = User::factory()->create(['user_type' => 'member']);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('home', absolute: false));
+    }
+
+    public function test_admins_are_redirected_to_admin_dashboard(): void
+    {
+        $admin = User::factory()->create(['user_type' => 'admin']);
+
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();
