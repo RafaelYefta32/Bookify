@@ -7,7 +7,9 @@ use App\Models\Denda;
 use App\Models\Pinjaman;
 use App\Support\SequentialIdGenerator;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class LoanDao
 {
@@ -17,29 +19,43 @@ class LoanDao
 
     public function addLoan(array $loan): bool
     {
-        return DB::transaction(function () use ($loan): bool {
-            $book = Buku::query()
-                ->where('ISBN', $loan['isbn'])
-                ->lockForUpdate()
-                ->first();
-            if ($book === null || $book->Status_loan !== 'Tersedia') {
-                return false;
-            }
+        $connection = DB::connection();
+        $transactionLevelBefore = $connection->transactionLevel();
+        $pdoInTransactionBefore = $connection->getPdo()->inTransaction();
 
-            Pinjaman::query()->create([
-                'ID_Pinjaman' => $this->ids->next('loan', 'L-'),
-                'ID_User' => $loan['id_user'],
-                'ISBN' => $loan['isbn'],
-                'Tanggal_pinjam' => $loan['borrow_date'],
-                'Tanggal_max_kembali' => $loan['max_date'],
-                'Tanggal_kembali' => $loan['return_date'],
-                'Status' => $loan['status'],
+        try {
+            return $connection->transaction(function () use ($loan): bool {
+                $book = Buku::query()
+                    ->where('ISBN', $loan['isbn'])
+                    ->lockForUpdate()
+                    ->first();
+                if ($book === null || $book->Status_loan !== 'Tersedia') {
+                    return false;
+                }
+
+                Pinjaman::query()->create([
+                    'ID_Pinjaman' => $this->ids->next('loan', 'L-'),
+                    'ID_User' => $loan['id_user'],
+                    'ISBN' => $loan['isbn'],
+                    'Tanggal_pinjam' => $loan['borrow_date'],
+                    'Tanggal_max_kembali' => $loan['max_date'],
+                    'Tanggal_kembali' => $loan['return_date'],
+                    'Status' => $loan['status'],
+                ]);
+
+                $book->update(['Status_loan' => 'Tidak tersedia']);
+
+                return true;
+            });
+        } catch (QueryException $exception) {
+            Log::error('Loan add database transaction failed', [
+                'sqlstate' => $exception->errorInfo[0] ?? (string) $exception->getCode(),
+                'transaction_level_before' => $transactionLevelBefore,
+                'pdo_in_transaction_before' => $pdoInTransactionBefore,
             ]);
 
-            $book->update(['Status_loan' => 'Tidak tersedia']);
-
-            return true;
-        });
+            throw $exception;
+        }
     }
 
     public function editLoan(string $id): bool

@@ -7,6 +7,8 @@ use App\Models\Keranjang;
 use App\Support\SequentialIdGenerator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
 
 class CartDao
 {
@@ -21,40 +23,54 @@ class CartDao
             return false;
         }
 
-        return DB::transaction(function () use ($cart, $quantity): bool {
-            $basket = Keranjang::query()
-                ->where('ID_User', Auth::id())
-                ->lockForUpdate()
-                ->first();
-            $book = Buku::query()
-                ->where('ISBN', $cart['ISBN'])
-                ->lockForUpdate()
-                ->first();
+        $connection = DB::connection();
+        $transactionLevelBefore = $connection->transactionLevel();
+        $pdoInTransactionBefore = $connection->getPdo()->inTransaction();
 
-            if ($basket === null || $book === null || $book->Stok < $quantity) {
-                return false;
-            }
+        try {
+            return $connection->transaction(function () use ($cart, $quantity): bool {
+                $basket = Keranjang::query()
+                    ->where('ID_User', Auth::id())
+                    ->lockForUpdate()
+                    ->first();
+                $book = Buku::query()
+                    ->where('ISBN', $cart['ISBN'])
+                    ->lockForUpdate()
+                    ->first();
 
-            $alreadyInCart = DB::table('tbkeranjang_buku')
-                ->where('ID_Keranjang', $basket->ID_Keranjang)
-                ->where('ISBN', $book->ISBN)
-                ->exists();
-            if ($alreadyInCart) {
-                return false;
-            }
+                if ($basket === null || $book === null || $book->Stok < $quantity) {
+                    return false;
+                }
 
-            DB::table('tbkeranjang_buku')->insert([
-                'ID_Keranjang' => $basket->ID_Keranjang,
-                'ISBN' => $book->ISBN,
-                'Status' => 'unchecked',
-                'Jumlah_buku' => $quantity,
-                'Total_harga' => $quantity * $book->Harga,
+                $alreadyInCart = DB::table('tbkeranjang_buku')
+                    ->where('ID_Keranjang', $basket->ID_Keranjang)
+                    ->where('ISBN', $book->ISBN)
+                    ->exists();
+                if ($alreadyInCart) {
+                    return false;
+                }
+
+                DB::table('tbkeranjang_buku')->insert([
+                    'ID_Keranjang' => $basket->ID_Keranjang,
+                    'ISBN' => $book->ISBN,
+                    'Status' => 'unchecked',
+                    'Jumlah_buku' => $quantity,
+                    'Total_harga' => $quantity * $book->Harga,
+                ]);
+
+                $book->decrement('Stok', $quantity);
+
+                return true;
+            });
+        } catch (QueryException $exception) {
+            Log::error('Cart add database transaction failed', [
+                'sqlstate' => $exception->errorInfo[0] ?? (string) $exception->getCode(),
+                'transaction_level_before' => $transactionLevelBefore,
+                'pdo_in_transaction_before' => $pdoInTransactionBefore,
             ]);
 
-            $book->decrement('Stok', $quantity);
-
-            return true;
-        });
+            throw $exception;
+        }
     }
 
     public function updateCart(array $cart): bool
