@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Dao\LoanDao;
 use Illuminate\Support\Facades\Auth;
@@ -15,34 +17,43 @@ class LoanController extends Controller
         $this->loanDao = $loanDao;
     }
 
-    function addLoan(Request $request){
+    public function addLoan(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'isbn' => ['required', 'string', 'exists:tbbuku,ISBN'],
+        ]);
+        $borrowDate = Carbon::today();
+
         $data = [
-            'id_user' => $request->id_user,
-            'isbn' => $request->isbn,
-            'borrow_date' => \Carbon\Carbon::now()->format('Y-m-d'),
-            'max_date' => \Carbon\Carbon::now()->addDays(7)->format('Y-m-d'),
-            'return_date' => Null,
-            'status' => "On-going"
+            'id_user' => Auth::id(),
+            'isbn' => $validated['isbn'],
+            'borrow_date' => $borrowDate->toDateString(),
+            'max_date' => $borrowDate->copy()->addDays(7)->toDateString(),
+            'return_date' => null,
+            'status' => 'On-going',
         ];
 
         $loan = $this->loanDao->addLoan($data);
 
-        if ($loan){
-            if(Auth::user()->user_type == 'admin'){
-                return redirect('/Activities/borrow')->with('success', 'Berhasil Menambah Pinjaman');
-            } else {
-                return redirect('/Borrow/borrow')->with('success', 'Berhasil Meminjam Buku');
-            }
-        } else {
-            if(Auth::user()->user_type == 'admin'){
-                return redirect('/Activities/borrow')->withErrors( 'Gagal Menambah Pinjaman');
-            } else {
-                return redirect('/Home/home')->withErrors( 'Gagal Meminjam Buku');
-            }
+        $isAdmin = Auth::user()->user_type === 'admin';
+        $destination = $isAdmin ? '/Activities/borrow' : '/Borrow/borrow';
+
+        if ($loan) {
+            return redirect($destination)->with(
+                'success',
+                $isAdmin ? 'Berhasil Menambah Pinjaman' : 'Berhasil Meminjam Buku'
+            );
         }
+
+        $failureDestination = $isAdmin ? '/Activities/borrow' : '/Home/home';
+
+        return redirect($failureDestination)->withErrors(
+            $isAdmin ? 'Gagal Menambah Pinjaman' : 'Gagal Meminjam Buku'
+        );
     }
 
-    function editLoan($id){
+    public function editLoan(string $id): RedirectResponse
+    {
         $loan = $this->loanDao->editLoan($id);
         // dd($id);
         if ($loan){

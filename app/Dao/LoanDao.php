@@ -22,7 +22,7 @@ class LoanDao
                 ->where('ISBN', $loan['isbn'])
                 ->lockForUpdate()
                 ->first();
-            if ($book === null) {
+            if ($book === null || $book->Status_loan !== 'Tersedia') {
                 return false;
             }
 

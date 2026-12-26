@@ -72,6 +72,15 @@ class DatabasePersistenceTest extends TestCase
         ]));
         $this->assertSame('Tidak tersedia', $book->fresh()->Status_loan);
 
+        $this->assertFalse(app(LoanDao::class)->addLoan([
+            'id_user' => $user->id,
+            'isbn' => $book->ISBN,
+            'borrow_date' => now()->toDateString(),
+            'max_date' => now()->addDays(7)->toDateString(),
+            'return_date' => null,
+            'status' => 'On-going',
+        ]));
+
         $this->assertTrue(app(LoanDao::class)->editLoan('L-0001'));
 
         $this->assertDatabaseHas('tbpinjaman', [
@@ -83,6 +92,42 @@ class DatabasePersistenceTest extends TestCase
             'Jumlah' => 20000,
         ]);
         $this->assertSame('Tersedia', $book->fresh()->Status_loan);
+    }
+
+    public function test_loan_uses_authenticated_user_instead_of_submitted_user_id(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $book = $this->createBook();
+
+        $this->actingAs($user)
+            ->post('/loan/addLoan', [
+                'isbn' => $book->ISBN,
+                'id_user' => $otherUser->id,
+            ])
+            ->assertRedirect('/Borrow/borrow');
+
+        $this->assertDatabaseHas('tbpinjaman', [
+            'ID_User' => $user->id,
+            'ISBN' => $book->ISBN,
+        ]);
+        $this->assertDatabaseMissing('tbpinjaman', [
+            'ID_User' => $otherUser->id,
+            'ISBN' => $book->ISBN,
+        ]);
+    }
+
+    public function test_loan_rejects_an_unknown_isbn(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from('/Shop/shop')
+            ->post('/loan/addLoan', ['isbn' => 'unknown-isbn'])
+            ->assertRedirect('/Shop/shop')
+            ->assertSessionHasErrors('isbn');
+
+        $this->assertDatabaseCount('tbpinjaman', 0);
     }
 
     public function test_order_cannot_use_another_users_cart(): void

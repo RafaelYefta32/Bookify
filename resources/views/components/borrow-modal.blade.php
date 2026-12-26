@@ -44,7 +44,6 @@
                     <form method="POST" action="/loan/addLoan">
                         @csrf
                         <input type="text" name="isbn" id="isbn" value="{{$item->ISBN}}" hidden>
-                        <input type="text" name="id_user" id="isbn" value="{{Auth::user()->id}}" hidden>
                         <button type="submit"
                             class="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
                             <svg class="mr-1 -ml-1 w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
