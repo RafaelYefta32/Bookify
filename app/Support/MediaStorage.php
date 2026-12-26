@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -85,8 +86,10 @@ class MediaStorage
             return rtrim($baseUrl, '/').'/'.$encodedKey;
         }
 
-        return Storage::disk($disk)
-            ->url($key);
+        /** @var FilesystemAdapter $storageDisk */
+        $storageDisk = Storage::disk($disk);
+
+        return $storageDisk->url($key);
     }
 
     private function key(string $directory, string $filename): string

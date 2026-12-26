@@ -70,7 +70,7 @@ Route::middleware(['auth', 'verified'])->group(function (){
         return view('Order/order', compact('orders'));
     })->name('order');
 
-    Route::any('/Order/orderDetail/', function (Request $request) {
+    Route::post('/Order/orderDetail/', function (Request $request) {
         $orders = Pemesanan::where('ID_Pemesanan', $request->id)->first();
         return view('Order/orderDetail', compact('orders'));
     })->name('orderDetail');
@@ -81,14 +81,15 @@ Route::middleware(['auth', 'verified'])->group(function (){
     })->name('borrow');
     Route::get('/Cart/cart', function () {
         return view('Cart/cart');
-    })->name('borrow');
+    })->name('cart');
     Route::get('/Checkout/checkout', function () {
         return view('Checkout/checkout');
-    })->name('borrow');
+    })->name('checkout');
     Route::get('/Profile/profile', function () {
         return view('Profiles/profile');
     })->name('profile');
 
+    Route::middleware('admin')->group(function () {
     // Admin Page
     Route::get('/Dashboard/dashboard', function () {
         $orders = DB::table('vieworderusers')->where('Status', 'pending');
@@ -152,7 +153,7 @@ Route::middleware(['auth', 'verified'])->group(function (){
         return view('Admin/Message/message', [
             'pesan' => $pesan->paginate(5),
         ]);
-    })->name('product_crud');
+    })->name('message_crud');
 
     Route::get('/Activities/orders', function () {
         $orders = DB::table('vieworderusers');
@@ -191,28 +192,29 @@ Route::middleware(['auth', 'verified'])->group(function (){
     Route::get('/Profile/admin_profile', function(){
         return view('Admin/Profile/admin_profile');
     })->name('profile_admin');
+    });
 });
 
-Route::any('/book/addBook', [BookController::class, 'addBook']);
-Route::any('/book/updateBook', [BookController::class, 'updateBook']);
-Route::delete('/book/deleteBook/{id}', [BookController::class, 'deleteBook']);
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+    Route::post('/book/addBook', [BookController::class, 'addBook']);
+    Route::post('/book/updateBook', [BookController::class, 'updateBook']);
+    Route::delete('/book/deleteBook/{id}', [BookController::class, 'deleteBook']);
+    Route::post('/loan/editLoan/{id}', [LoanController::class, 'editLoan']);
+    Route::post('/profile/add', [ProfileController::class, 'addUser'])->name('profile.add');
+    Route::delete('/profile/delete/{id}/{email}', [ProfileController::class, 'deleteUser'])->name('profile.delete');
+    Route::post('/contact/updateMessage', [ContactController::class, 'updateMessage'])->name('message.update');
+    Route::post('/order/updateOrder', [OrderController::class, 'updateOrder'])->name('order.update');
+});
 
-Route::post('/loan/addLoan', [LoanController::class, 'addLoan']);
-Route::post('/loan/editLoan/{id}', [LoanController::class, 'editLoan']);
-
-Route::any('/profile/edit', [ProfileController::class, 'updateUser'])->name('profile.update');
-Route::any('/profile/add', [ProfileController::class, 'addUser'])->name('profile.add');
-Route::any('/profile/delete/{id}/{email}', [ProfileController::class, 'deleteUser'])->name('profile.delete');
-
-Route::any('/contact/addMessage', [ContactController::class, 'addMessage'])->name('message.add');
-Route::any('/contact/updateMessage', [ContactController::class, 'updateMessage'])->name('message.update');
-
-Route::any('/cart/addCart', [CartController::class, 'addCart'])->name('cart.add');
-Route::any('/cart/deleteCart', [CartController::class, 'deleteCart'])->name('cart.delete');
-Route::any('/cart/updateCart', [CartController::class, 'updateCart'])->name('cart.update');
-
-Route::any('/order/addOrder', [OrderController::class, 'addOrder'])->name('order.add');
-Route::any('/order/updateOrder', [OrderController::class, 'updateOrder'])->name('order.update');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/loan/addLoan', [LoanController::class, 'addLoan']);
+    Route::post('/profile/edit', [ProfileController::class, 'updateUser'])->name('profile.custom-update');
+    Route::post('/contact/addMessage', [ContactController::class, 'addMessage'])->name('message.add');
+    Route::post('/cart/addCart', [CartController::class, 'addCart'])->name('cart.add');
+    Route::delete('/cart/deleteCart', [CartController::class, 'deleteCart'])->name('cart.delete');
+    Route::post('/cart/updateCart', [CartController::class, 'updateCart'])->name('cart.update');
+    Route::post('/order/addOrder', [OrderController::class, 'addOrder'])->name('order.add');
+});
 
 
 

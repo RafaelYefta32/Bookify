@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-// use App\Http\Requests\ProfileUpdateRequest;
-// use Illuminate\Http\RedirectResponse;
-// use Illuminate\View\View;
+use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Dao\UserDao;
@@ -15,6 +14,8 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use App\Models\Keranjang;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
@@ -25,7 +26,43 @@ class ProfileController extends Controller
         $this->userDao = $userDao;
     }
 
-    function addUser(Request $request){
+    public function edit(Request $request): View
+    {
+        return view('profile.edit', ['user' => $request->user()]);
+    }
+
+    public function update(ProfileUpdateRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $user->fill($request->validated());
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+        Auth::logout();
+        $user->delete();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/');
+    }
+
+    public function addUser(Request $request){
+        abort_unless(Auth::user()?->user_type === 'admin', 403);
+
         Session::flash('name',$request->name);
         Session::flash('phone_number',$request->phone_number);
         Session::flash('email',$request->email);
@@ -66,9 +103,12 @@ class ProfileController extends Controller
         return redirect('/User/user')->with('success', 'Berhasil Menambahkan User');
     }
 
-    function updateUser(Request $request)
+    public function updateUser(Request $request)
     {
-        if ($request->email == Auth::user()->email){
+        $currentUser = Auth::user();
+        abort_unless($currentUser !== null, 401);
+
+        if ($request->email == $currentUser->email){
             $request->validate([
                 'name' => ['sometimes', 'max:50'],
                 'phone_number'=> ['sometimes', 'numeric', 'digits_between:12,15', 'min:0'],
@@ -85,7 +125,9 @@ class ProfileController extends Controller
         }
 
         $data = [
-            'id' => $request->id,
+            'id' => $currentUser->user_type === 'admin'
+                ? $request->input('id', $currentUser->id)
+                : $currentUser->id,
             'name' => $request->name,
             'phone_number' => $request->phone_number,
             'email' => $request->email,
@@ -110,6 +152,8 @@ class ProfileController extends Controller
      */
     public function deleteUser($id, $email)
     {
+        abort_unless(Auth::user()?->user_type === 'admin', 403);
+
         $user = $this->userDao->deleteUser($id, $email);
 
         if($user){

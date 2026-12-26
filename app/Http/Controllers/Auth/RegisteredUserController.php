@@ -58,7 +58,7 @@ class RegisteredUserController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'Image' => $imageName,
-                'user_type' => $request->user_type,
+                'user_type' => 'user',
             ]);
 
             Keranjang::create([
@@ -73,10 +73,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        if ($request->user_type == 'user'){
-            return redirect(route('home', absolute: false));
-        } else {
-            return redirect(route('dashboard', absolute: false));
-        }
+        return redirect(route('home', absolute: false));
     }
 }

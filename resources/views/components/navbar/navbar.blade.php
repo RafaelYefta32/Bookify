@@ -116,8 +116,11 @@
                         <!-- Active: "bg-gray-100 outline-none", Not Active: "" -->
                         <a href="/Profile/profile" class="block px-4 py-2 text-sm text-gray-700" role="menuitem"
                             tabindex="-1" id="user-menu-item-0">Your Profile</a>
-                        <a href="{{ route('logout') }}" class="block px-4 py-2 text-sm text-gray-700" role="menuitem"
-                            tabindex="-1" id="user-menu-item-2">Sign out</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-gray-700"
+                                role="menuitem" id="user-menu-item-2">Sign out</button>
+                        </form>
                     </div>
                 </div>
 

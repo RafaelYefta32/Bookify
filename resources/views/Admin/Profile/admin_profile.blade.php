@@ -68,7 +68,7 @@
                         </button>
                     </div>
                     <!-- Modal body -->
-                    <form class="p-4 md:p-5" method="POST" action="{{ route('profile.update') }}"
+                    <form class="p-4 md:p-5" method="POST" action="{{ route('profile.custom-update') }}"
                         enctype="multipart/form-data">
                         @csrf
                         <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

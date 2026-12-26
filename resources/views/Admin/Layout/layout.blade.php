@@ -258,8 +258,10 @@
                                     Borrow
                                 </div>
                             </a>
-                            <a href="{{ route('logout') }}"
-                                class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                    class="block w-full p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group">
                                 <svg aria-hidden="true"
                                     class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -271,7 +273,8 @@
                                 <div class="text-sm text-gray-900 dark:text-white">
                                     Logout
                                 </div>
-                            </a>
+                                </button>
+                            </form>
                         </div>
                     </div>
                     <button type="button"
@@ -293,9 +296,12 @@
                         </ul>
                         <ul class="py-1 text-gray-700 dark:text-gray-300" aria-labelledby="dropdown">
                             <li>
-                                <a href="{{ route('logout') }}"
-                                    class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Sign
-                                    out</a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit"
+                                        class="block w-full py-2 px-4 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Sign
+                                        out</button>
+                                </form>
                             </li>
                         </ul>
                     </div>
@@ -418,8 +424,10 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('logout') }}"
-                            class="flex items-center p-2 text-base font-medium rounded-lg transition duration-75 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white group hover:text-black">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                class="flex w-full items-center p-2 text-base font-medium rounded-lg transition duration-75 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white group hover:text-black">
                             <svg aria-hidden="true"
                                 class="flex-shrink-0 w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -429,7 +437,8 @@
                                 </path>
                             </svg>
                             <span class="ml-3">Sign out</span>
-                        </a>
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </div>
