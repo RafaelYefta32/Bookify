@@ -70,13 +70,13 @@ class CartDao
                 'sqlstate' => $sqlstate,
                 'transaction_level_before' => $transactionLevelBefore,
                 'pdo_in_transaction_before' => $pdoInTransactionBefore,
+                'transaction_level_after_rollback' => $connection->transactionLevel(),
             ]);
 
             if (
                 $sqlstate === '25P02'
                 && $transactionLevelBefore === 0
                 && !$pdoInTransactionBefore
-                && $connection->transactionLevel() === 0
             ) {
                 $connectionName = $connection->getName();
                 Log::warning('Retrying cart add after PostgreSQL aborted transaction', [
