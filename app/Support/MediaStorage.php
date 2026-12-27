@@ -13,7 +13,7 @@ class MediaStorage
     public function store(UploadedFile $file, string $directory): string
     {
         $filename = $file->hashName();
-        $storedPath = Storage::disk(config('filesystems.media_disk', 'media_local'))
+        $storedPath = $this->disk()
             ->putFileAs($directory, $file, $filename);
 
         if ($storedPath === false) {
@@ -36,7 +36,7 @@ class MediaStorage
 
         try {
             $mimeType = File::mimeType($sourcePath);
-            $stored = Storage::disk(config('filesystems.media_disk', 'media_local'))
+            $stored = $this->disk()
                 ->put($destination, $stream, array_filter(['mimetype' => $mimeType]));
         } finally {
             fclose($stream);
@@ -49,7 +49,7 @@ class MediaStorage
 
     public function delete(string $directory, string $filename): void
     {
-        $deleted = Storage::disk(config('filesystems.media_disk', 'media_local'))
+        $deleted = $this->disk()
             ->delete($this->key($directory, $filename));
 
         if (!$deleted) {
@@ -90,6 +90,39 @@ class MediaStorage
         $storageDisk = Storage::disk($disk);
 
         return $storageDisk->url($key);
+    }
+
+    private function disk(): FilesystemAdapter
+    {
+        $disk = config('filesystems.media_disk', 'media_local');
+
+        if ($disk === 'neon') {
+            $diskConfig = config('filesystems.disks.neon', []);
+            $required = [
+                'key' => 'AWS_ACCESS_KEY_ID',
+                'secret' => 'AWS_SECRET_ACCESS_KEY',
+                'bucket' => 'AWS_BUCKET',
+                'endpoint' => 'AWS_ENDPOINT_URL_S3',
+            ];
+            $missing = [];
+
+            foreach ($required as $configKey => $envName) {
+                if (trim((string) ($diskConfig[$configKey] ?? '')) === '') {
+                    $missing[] = $envName;
+                }
+            }
+
+            if ($missing !== []) {
+                throw new RuntimeException(
+                    'Neon Object Storage is missing required environment variable(s): '.implode(', ', $missing).'.'
+                );
+            }
+        }
+
+        /** @var FilesystemAdapter $storageDisk */
+        $storageDisk = Storage::disk($disk);
+
+        return $storageDisk;
     }
 
     private function key(string $directory, string $filename): string

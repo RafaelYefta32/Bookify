@@ -109,7 +109,7 @@
                                                             <input type="text" name="isbn" id="isbn"
                                                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                                 placeholder="978-0-7352-1129-2" required=""
-                                                                value="{{ $item->ISBN }}" autocomplete="off">
+                                                                value="{{ $item->ISBN }}" readonly autocomplete="off">
                                                         </div>
                                                         <div>
                                                             <label for="title"
@@ -151,8 +151,8 @@
                                                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500dark:focus:border-primary-500"
                                                                 placeholder="95000" required=""
                                                                 value="{{ $item->Status_loan }}">
-                                                                <option value="Tersedia">Tersedia</option>
-                                                                <option value="Tidak tersedia">Tidak Tersedia</option>
+                                                                <option value="Tersedia" @selected($item->Status_loan === 'Tersedia')>Tersedia</option>
+                                                                <option value="Tidak tersedia" @selected($item->Status_loan === 'Tidak tersedia')>Tidak Tersedia</option>
                                                             </select>
                                                         </div>
                                                         <div>

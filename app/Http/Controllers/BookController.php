@@ -69,7 +69,7 @@ class BookController extends Controller
 
     function updateBook(Request $request){
         $request->validate([
-            'isbn'=>'required|unique:tbbuku,ISBN|min:13|max:13',
+            'isbn'=>'required|string|max:13|exists:tbbuku,ISBN',
             'title'=>'required',
             'genre'=>'required',
             'author'=>'required',

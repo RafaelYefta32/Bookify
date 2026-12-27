@@ -49,6 +49,32 @@ class MediaStorageTest extends TestCase
         );
     }
 
+    public function test_neon_uploads_fail_fast_when_credentials_are_missing(): void
+    {
+        config([
+            'filesystems.media_disk' => 'neon',
+            'filesystems.disks.neon' => [
+                'driver' => 's3',
+                'key' => null,
+                'secret' => '',
+                'region' => 'ap-southeast-1',
+                'bucket' => 'bookify-media',
+                'endpoint' => 'https://branch.storage.c-2.ap-southeast-1.aws.neon.tech',
+                'use_path_style_endpoint' => true,
+                'throw' => true,
+            ],
+        ]);
+        Storage::shouldReceive('disk')->never();
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY');
+
+        app(MediaStorage::class)->store(
+            UploadedFile::fake()->image('cover.jpg'),
+            'bookCover'
+        );
+    }
+
     public function test_local_image_files_can_be_copied_to_the_configured_disk(): void
     {
         config(['filesystems.media_disk' => 'media_local']);
