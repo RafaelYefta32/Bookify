@@ -67,7 +67,7 @@ class MediaStorageTest extends TestCase
         Storage::shouldReceive('disk')->never();
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY');
+        $this->expectExceptionMessage('NEON_STORAGE_ACCESS_KEY_ID (or AWS_ACCESS_KEY_ID), NEON_STORAGE_SECRET_ACCESS_KEY (or AWS_SECRET_ACCESS_KEY)');
 
         app(MediaStorage::class)->store(
             UploadedFile::fake()->image('cover.jpg'),

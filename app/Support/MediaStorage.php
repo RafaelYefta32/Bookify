@@ -99,10 +99,10 @@ class MediaStorage
         if ($disk === 'neon') {
             $diskConfig = config('filesystems.disks.neon', []);
             $required = [
-                'key' => 'AWS_ACCESS_KEY_ID',
-                'secret' => 'AWS_SECRET_ACCESS_KEY',
-                'bucket' => 'AWS_BUCKET',
-                'endpoint' => 'AWS_ENDPOINT_URL_S3',
+                'key' => 'NEON_STORAGE_ACCESS_KEY_ID (or AWS_ACCESS_KEY_ID)',
+                'secret' => 'NEON_STORAGE_SECRET_ACCESS_KEY (or AWS_SECRET_ACCESS_KEY)',
+                'bucket' => 'NEON_STORAGE_BUCKET (or AWS_BUCKET)',
+                'endpoint' => 'NEON_STORAGE_ENDPOINT (or AWS_ENDPOINT_URL_S3)',
             ];
             $missing = [];
 

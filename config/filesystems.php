@@ -56,12 +56,12 @@ return [
 
         'neon' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION', 'ap-southeast-1')),
-            'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT_URL_S3', env('AWS_ENDPOINT')),
+            'key' => env('NEON_STORAGE_ACCESS_KEY_ID') ?: env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('NEON_STORAGE_SECRET_ACCESS_KEY') ?: env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('NEON_STORAGE_REGION') ?: env('AWS_REGION', env('AWS_DEFAULT_REGION', 'ap-southeast-1')),
+            'bucket' => env('NEON_STORAGE_BUCKET') ?: env('AWS_BUCKET'),
+            'url' => env('NEON_STORAGE_URL') ?: env('AWS_URL'),
+            'endpoint' => env('NEON_STORAGE_ENDPOINT') ?: env('AWS_ENDPOINT_URL_S3', env('AWS_ENDPOINT')),
             'use_path_style_endpoint' => true,
             'throw' => true,
         ],
