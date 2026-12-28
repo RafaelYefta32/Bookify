@@ -4,6 +4,10 @@
     @php
         use App\Models\Denda;
 
+        $loanIds = $loans->pluck('ID_Pinjaman')->unique()->values();
+        $finesByLoan = $loanIds->isEmpty()
+            ? collect()
+            : Denda::whereIn('ID_Pinjaman', $loanIds)->get()->keyBy('ID_Pinjaman');
     @endphp
     <section class="bg-gray-50 dark:bg-gray-900 sm:p-5 p-8 md:ml-64 h-auto pt-20">
         <div class="mx-auto max-w-screen-xl px-4 lg:px-12">
@@ -62,8 +66,7 @@
                             <tbody>
                                 @foreach ($loans as $item)
                                     @php
-                                        $fine = Denda::where('ID_Pinjaman', $item->ID_Pinjaman)->first();
-                                        // dump($fine);
+                                        $fine = $finesByLoan->get($item->ID_Pinjaman);
                                     @endphp
                                     <tr class="border-b dark:border-gray-700">
                                         <th scope="row"

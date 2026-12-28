@@ -5,6 +5,11 @@
     <x-navbar></x-navbar>
     @php
         use App\Models\Denda;
+
+        $loanIds = $loans->pluck('ID_Pinjaman')->unique()->values();
+        $finesByLoan = $loanIds->isEmpty()
+            ? collect()
+            : Denda::whereIn('ID_Pinjaman', $loanIds)->get()->keyBy('ID_Pinjaman');
     @endphp
     <section class="bg-white py-8 antialiased dark:bg-gray-900 md:py-16">
         <div class="mx-auto max-w-screen-xl px-4 2xl:px-0">
@@ -18,7 +23,7 @@
                     <div class="divide-y divide-gray-200 dark:divide-gray-700">
                         @foreach ($loans as $item)
                             @php
-                                $fine = Denda::where('ID_Pinjaman', $item->ID_Pinjaman)->first();
+                                $fine = $finesByLoan->get($item->ID_Pinjaman);
                             @endphp
                             <div class="flex flex-wrap items-center gap-y-4 py-6">
                                 <dl class="w-1/2 sm:w-1/4 lg:w-auto lg:flex-1">

@@ -27,12 +27,14 @@ RUN composer install \
 
 COPY . .
 RUN mkdir -p \
-        storage/framework/cache \
+        storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
-    && composer dump-autoload --no-dev --classmap-authoritative
+    && composer dump-autoload --no-dev --classmap-authoritative \
+    && php artisan view:cache \
+    && php artisan event:cache
 
 FROM base AS runtime
 
@@ -47,9 +49,10 @@ ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    SESSION_DRIVER=database \
-    CACHE_STORE=database \
-    QUEUE_CONNECTION=sync
+    SESSION_DRIVER=cookie \
+    CACHE_STORE=file \
+    QUEUE_CONNECTION=sync \
+    BCRYPT_ROUNDS=10
 
 USER www-data
 

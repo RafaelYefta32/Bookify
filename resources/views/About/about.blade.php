@@ -1,21 +1,15 @@
 @php
     use App\Models\User;
-    use App\Models\Buku;
-    use App\Models\Pesan;
-    use App\Models\Pembayaran;
+    use Illuminate\Support\Facades\DB;
 
     $user = User::count();
-    $userU = User::where('user_type', 'user')->count();
-    $userA = User::where('user_type', 'admin')->count();
+    $bookStats = DB::table('tbbuku')
+        ->selectRaw('COUNT(*) AS total_books, COUNT(DISTINCT "Genre") AS total_genres, COUNT(DISTINCT "Author") AS total_authors')
+        ->first();
 
-    $buku = Buku::count();
-    $bukuG = Buku::query()->distinct()->count('Genre');
-    $author = Buku::query()->distinct()->count('Author');
-
-    $sales = Pembayaran::where('Status', 'completed')->sum('Total_harga');
-
-    $msg = Pesan::count();
-    $msgR = Pesan::where('Reply', null)->count();
+    $buku = (int) ($bookStats->total_books ?? 0);
+    $bukuG = (int) ($bookStats->total_genres ?? 0);
+    $author = (int) ($bookStats->total_authors ?? 0);
 @endphp
 <div class="relative isolate overflow-hidden bg-gray-900 py-24 sm:py-32 bg-center bg-no-repeat bg-gray-700 bg-blend-multiply"
     style="background-image: url('{{ asset('img/openbook.jpg') }}')">

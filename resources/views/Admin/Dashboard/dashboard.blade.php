@@ -2,22 +2,29 @@
 
 @section('content')
     @php
-        use App\Models\User;
-        use App\Models\Buku;
-        use App\Models\Pesan;
         use App\Models\Pembayaran;
+        use Illuminate\Support\Facades\DB;
 
-        $user = User::count();
-        $userU = User::where('user_type', 'user')->count();
-        $userA = User::where('user_type', 'admin')->count();
+        $userStats = DB::table('tbuser')
+            ->selectRaw("COUNT(*) AS total, SUM(CASE WHEN user_type = 'user' THEN 1 ELSE 0 END) AS users, SUM(CASE WHEN user_type = 'admin' THEN 1 ELSE 0 END) AS admins")
+            ->first();
+        $user = (int) ($userStats->total ?? 0);
+        $userU = (int) ($userStats->users ?? 0);
+        $userA = (int) ($userStats->admins ?? 0);
 
-        $buku = Buku::count();
-        $bukuG = Buku::query()->distinct()->count('Genre');
+        $bookStats = DB::table('tbbuku')
+            ->selectRaw('COUNT(*) AS total, COUNT(DISTINCT "Genre") AS genres')
+            ->first();
+        $buku = (int) ($bookStats->total ?? 0);
+        $bukuG = (int) ($bookStats->genres ?? 0);
 
-        $sales = Pembayaran::where('Status', 'completed')->sum('Total_harga');
+        $sales = (float) (Pembayaran::where('Status', 'completed')->sum('Total_harga') ?? 0);
 
-        $msg = Pesan::count();
-        $msgR = Pesan::where('Reply', null)->count();
+        $msgStats = DB::table('tbpesan')
+            ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN "Reply" IS NULL THEN 1 ELSE 0 END) AS unreplied')
+            ->first();
+        $msg = (int) ($msgStats->total ?? 0);
+        $msgR = (int) ($msgStats->unreplied ?? 0);
     @endphp
 
     <main class="p-8 md:ml-64 h-auto pt-20">

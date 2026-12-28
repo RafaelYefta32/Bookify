@@ -10,8 +10,28 @@
         use App\Models\Buku;
         use Illuminate\Support\Facades\DB;
 
-        // dd($ord);
+        $cartIds = $orders->pluck('ID_Keranjang')->unique()->values();
+        $orderIds = $orders->pluck('ID_Pemesanan')->unique()->values();
 
+        $cartsById = $cartIds->isEmpty()
+            ? collect()
+            : Keranjang::whereIn('ID_Keranjang', $cartIds)->get()->keyBy('ID_Keranjang');
+        $usersById = $cartsById->isEmpty()
+            ? collect()
+            : User::whereIn('id', $cartsById->pluck('ID_User')->unique())->get()->keyBy('id');
+        $ordersById = $orderIds->isEmpty()
+            ? collect()
+            : Pemesanan::whereIn('ID_Pemesanan', $orderIds)->get()->keyBy('ID_Pemesanan');
+        $paymentsByOrderId = $orderIds->isEmpty()
+            ? collect()
+            : Pembayaran::whereIn('ID_Pemesanan', $orderIds)->get()->keyBy('ID_Pemesanan');
+        $detailsByOrderId = $orderIds->isEmpty()
+            ? collect()
+            : DB::table('tbpemesanan_detail')->whereIn('ID_Pemesanan', $orderIds)->get()->groupBy('ID_Pemesanan');
+        $bookIsbns = $detailsByOrderId->flatten(1)->pluck('ISBN')->unique()->values();
+        $booksByIsbn = $bookIsbns->isEmpty()
+            ? collect()
+            : Buku::whereIn('ISBN', $bookIsbns)->get()->keyBy('ISBN');
     @endphp
     <section class="bg-gray-50 dark:bg-gray-900 sm:p-5 p-8 md:ml-64 h-auto pt-20">
         <div class="mx-auto max-w-screen-xl px-4 lg:px-12">
@@ -66,12 +86,6 @@
                             </thead>
                             <tbody>
                                 @foreach ($orders as $item)
-                                    @php
-                                        $krj = Keranjang::where('ID_Keranjang', $item->ID_Keranjang)->first();
-
-                                        $user = User::where('id', $krj->ID_User)->first();
-
-                                    @endphp
                                     <tr class="border-b dark:border-gray-700">
                                         <td class="px-4 py-3">{{ $item->Nama }}</td>
                                         <td class="px-4 py-3">{{ $item->Email }}</td>
@@ -122,17 +136,11 @@
 
             @foreach ($orders as $item)
                 @php
-                    $krj = Keranjang::where('ID_Keranjang', $item->ID_Keranjang)->first();
-
-                    $user = User::where('id', $krj->ID_User)->first();
-
-                    $pe = Pemesanan::where('ID_Pemesanan', $item->ID_Pemesanan)->first();
-                    $pa = Pembayaran::where('ID_Pemesanan', $item->ID_Pemesanan)->first();
-                    $ord = DB::table('tbpemesanan_detail')
-                        ->where('ID_Pemesanan', $item->ID_Pemesanan)
-                        ->get();
-
-
+                    $krj = $cartsById->get($item->ID_Keranjang);
+                    $user = $krj ? $usersById->get($krj->ID_User) : null;
+                    $pe = $ordersById->get($item->ID_Pemesanan);
+                    $pa = $paymentsByOrderId->get($item->ID_Pemesanan);
+                    $ord = $detailsByOrderId->get($item->ID_Pemesanan, collect());
                 @endphp
                 <div id="detail{{ $item->ID_Pemesanan }}" tabindex="-1" aria-hidden="true"
                     class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
@@ -231,7 +239,7 @@
                                                 class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                                 @foreach ($ord as $item1)
                                                     @php
-                                                        $buku = Buku::where('ISBN', $item1->ISBN)->first();
+                                                        $buku = $booksByIsbn->get($item1->ISBN);
                                                     @endphp
                                                     <tr>
                                                         <td

@@ -9,6 +9,9 @@
         $ord = DB::table('tbpemesanan_detail')
             ->where('ID_Pemesanan', $orders->ID_Pemesanan)
             ->get();
+        $booksByIsbn = $ord->isEmpty()
+            ? collect()
+            : Buku::whereIn('ISBN', $ord->pluck('ISBN')->unique())->get()->keyBy('ISBN');
 
     @endphp
     <x-navbar></x-navbar>
@@ -35,8 +38,7 @@
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
                                 @foreach ($ord as $item)
                                     @php
-                                        $buku = Buku::where("ISBN", $item->ISBN)->first();
-
+                                        $buku = $booksByIsbn->get($item->ISBN);
                                     @endphp
                                     <tr>
                                         <td class="whitespace-nowrap py-4 md:w-[384px]">

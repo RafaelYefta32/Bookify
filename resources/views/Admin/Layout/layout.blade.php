@@ -10,13 +10,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-
-    <link rel="stylesheet" href="public/css/style.css">
-    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
 
     <link rel="icon"
         href="data:image/svg+xml,<svg class='mr-2 h-8 w-auto' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='%234f46e5' d='M20 14h-2.722L11 20.278a5.511 5.511 0 0 1-.9.722H20a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1ZM9 3H4a1 1 0 0 0-1 1v13.5a3.5 3.5 0 1 0 7 0V4a1 1 0 0 0-1-1ZM6.5 18.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM19.132 7.9 15.6 4.368a1 1 0 0 0-1.414 0L12 6.55v9.9l7.132-7.132a1 1 0 0 0 0-1.418Z'/></svg>">
@@ -27,10 +20,12 @@
         use App\Models\User;
         use App\Models\Pesan;
 
-        $pesan = DB::table('viewUserPesan')->orderBy('ID_Pesan', 'desc')->take(4)->get()->toArray();
+        $pesan = DB::table('viewUserPesan')->orderBy('ID_Pesan', 'desc')->take(4)->get();
+        $notifUsers = $pesan->isEmpty()
+            ? collect()
+            : User::whereIn('email', $pesan->pluck('email')->unique())->get()->keyBy('email');
 
-        $msg = Pesan::where('Reply', null)->count();
-        // dd($pesan);
+        $msg = Pesan::whereNull('Reply')->count();
     @endphp
 </head>
 
@@ -100,13 +95,13 @@
                         <div>
                             @foreach ($pesan as $item)
                                 @php
-                                    $user = User::where('email', $item->email)->first();
+                                    $user = $notifUsers->get($item->email);
                                 @endphp
                                 <a href="/Message/message"
                                     class="flex py-3 px-4 border-b hover:bg-gray-100 dark:hover:bg-gray-600 dark:border-gray-600">
                                     <div class="flex-shrink-0">
                                         <img class="w-11 h-11 rounded-full"
-                                            src="{{ $user->image_url }}"
+                                            src="{{ $user?->image_url ?? app(\App\Support\MediaStorage::class)->url('profilePicture', 'defaultpp.jpg') }}"
                                             alt="Bonnie Green avatar" />
                                         <div
                                             class="flex absolute justify-center items-center ml-6 -mt-5 w-5 h-5 rounded-full border border-white bg-primary-700 dark:border-gray-700">
@@ -449,10 +444,9 @@
     </div>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
 </body>
 
 </html>

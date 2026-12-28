@@ -8,9 +8,14 @@
         use Illuminate\Support\Facades\DB;
 
         $krj = Keranjang::where('ID_User', Auth::user()->id)->first();
-        $idc = $krj->ID_Keranjang;
+        $idc = $krj?->ID_Keranjang;
 
-        $carts = DB::table('tbkeranjang_buku')->where('ID_Keranjang', $idc)->where('Status', 'unchecked')->get();
+        $carts = $idc
+            ? DB::table('tbkeranjang_buku')->where('ID_Keranjang', $idc)->where('Status', 'unchecked')->get()
+            : collect();
+        $booksByIsbn = $carts->isEmpty()
+            ? collect()
+            : Buku::whereIn('ISBN', $carts->pluck('ISBN')->unique())->get()->keyBy('ISBN');
 
     @endphp
 
@@ -29,7 +34,7 @@
                             @csrf
                             @foreach ($carts as $item)
                                 @php
-                                    $buku = Buku::where('ISBN', $item->ISBN)->first();
+                                    $buku = $booksByIsbn->get($item->ISBN);
                                 @endphp
                                 <div
                                     class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 md:p-6">

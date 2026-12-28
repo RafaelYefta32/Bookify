@@ -2,6 +2,11 @@
 
 @php
     use App\Models\Pesan;
+
+    $messageIds = $pesan->pluck('ID_Pesan')->unique()->values();
+    $messagesById = $messageIds->isEmpty()
+        ? collect()
+        : Pesan::whereIn('ID_Pesan', $messageIds)->get()->keyBy('ID_Pesan');
 @endphp
 
 @section('content')
@@ -56,8 +61,7 @@
                                     </th>
                                     @foreach ($pesan as $item)
                                         @php
-                                            $msg = Pesan::where('ID_Pesan', $item->ID_Pesan)->first();
-                                            // dd($msg);
+                                            $msg = $messagesById->get($item->ID_Pesan);
                                         @endphp
                                 <tr class="border-b dark:border-gray-700">
                                     <th scope="row"

@@ -1,12 +1,6 @@
 @extends('Admin/Layout/layout')
 
 @section('content')
-    @php
-        use App\Models\Buku;
-
-        $buku = Buku::all();
-    @endphp
-
     <section class="bg-gray-50 dark:bg-gray-900 sm:p-5 p-8 md:ml-64 h-auto pt-20">
         <div class="mx-auto max-w-screen-xl px-4 lg:px-12">
             <section class="bg-gray-50 dark:bg-gray-900 h-screen flex items-center pb-8 h-auto pt-20">

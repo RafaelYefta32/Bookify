@@ -4,13 +4,15 @@
     @php
         use App\Models\Buku;
         use App\Models\Keranjang;
-        use App\Models\Keranjang_buku;
         use Illuminate\Support\Facades\DB;
 
         $krj = Keranjang::where('ID_User', Auth::user()->id)->first();
-        $idc = $krj->ID_Keranjang;
+        $idc = $krj?->ID_Keranjang;
 
-        $totalItems = Keranjang_buku::where('ID_Keranjang', $idc)->count();
+        $cartIsbns = $idc
+            ? DB::table('tbkeranjang_buku')->where('ID_Keranjang', $idc)->pluck('ISBN')->flip()
+            : collect();
+        $totalItems = $cartIsbns->count();
 
         $buku = Buku::take(8)->get();
 
@@ -46,10 +48,7 @@
             <div class="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8 cursor-pointer">
                 @foreach ($buku as $item)
                     @php
-                        $checkPro = DB::table('tbkeranjang_buku')
-                            ->where('ID_Keranjang', $idc)
-                            ->where('ISBN', $item->ISBN)
-                            ->exists();
+                        $checkPro = $cartIsbns->has($item->ISBN);
                     @endphp
                     <!-- Produk -->
                     <div x-data="{ open{{ $item->ISBN }}: false }">
